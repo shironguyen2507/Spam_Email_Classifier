@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Phân loại thư spam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --danger: #e53e3e;
+        --success: #38a169;
+        --bg-light: #f9fafb;
+        --bg-dark: #1a202c;
+        --text-light: #1a202c;
+        --text-dark: #f9fafb;
+        --card-light: #ffffff;
+        --card-dark: #2d3748;
+      }
+
+      body {
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 0;
+        background: var(--bg-light);
+        color: var(--text-light);
+        transition: 0.3s ease;
+      }
+
+      body.dark-mode {
+        background: var(--bg-dark);
+        color: var(--text-dark);
+      }
+
+      .container {
+        max-width: 650px;
+        margin: 40px auto;
+        background: var(--card-light);
+        padding: 30px 40px 30px 30px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: background 0.3s ease;
+      }
+
+      body.dark-mode .container {
+        background: var(--card-dark);
+      }
+
+      h2 {
+        text-align: center;
+        color: var(--primary);
+        font-size: 28px;
+        margin-bottom: 20px;
+      }
+
+      label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      textarea {
+        width: 100%;
+        padding: 12px;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        resize: vertical;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px;
+        font-weight: bold;
+        font-size: 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: 0.2s;
+      }
+
+      .btn-check {
+        background: var(--primary);
+      }
+
+      .btn-check:hover {
+        background: #1e40af;
+      }
+
+      .clear-btn {
+        background: var(--danger);
+      }
+
+      .clear-btn:hover {
+        background: #c53030;
+      }
+
+      .refresh-btn {
+        background: var(--success);
+      }
+
+      .refresh-btn:hover {
+        background: #2f855a;
+      }
+
+      .result {
+        padding: 14px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .result.spam {
+        background: var(--danger);
+        color: white;
+        display: block;
+      }
+
+      .result.ham {
+        background: var(--success);
+        color: white;
+        display: block;
+      }
+
+      .result.loading {
+        color: var(--primary);
+        display: block;
+      }
+
+      .note {
+        font-size: 13px;
+        color: gray;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .toggle-theme {
+        text-align: right;
+        margin-bottom: 12px;
+      }
+
+      .history {
+        margin-top: 24px;
+      }
+
+      .history-title {
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .history-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px solid #ccc;
+      }
+
+      .guide-section {
+        margin-top: 20px;
+      }
+
+      .guide-toggle {
+        background: #edf2f7;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        color: var(--primary);
+        display: inline-block;
+        margin-bottom: 14px;
+        transition: 0.2s;
+      }
+
+      .guide-toggle:hover {
+        background: #e2e8f0;
+      }
+
+      .guide-content {
+        display: none;
+        background: #e6f7ff;
+        border-left: 5px solid var(--primary);
+        padding: 16px;
+        border-radius: 8px;
+        color: #2d3748;
+      }
+
+      body.dark-mode .guide-content {
+        background: #2a4365;
+        color: #e2e8f0;
+      }
+
+      .guide-title {
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: var(--primary);
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          margin: 20px;
+          padding: 20px;
+        }
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 52px;
+        height: 28px;
+        margin-right: 8px;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        background-color: #ccc;
+        border-radius: 34px;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transition: 0.4s;
+      }
+      .slider::before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        border-radius: 50%;
+        transition: 0.4s;
+      }
+      input:checked + .slider {
+        background-color: #2563eb;
+      }
+      input:checked + .slider::before {
+        transform: translateX(24px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="toggle-theme">
+        <label class="switch">
+          <input
+            type="checkbox"
+            id="darkModeSwitch"
+            onchange="toggleDarkMode()"
+          />
+          <span class="slider"></span>
+        </label>
+        <span style="font-weight: bold">🌙 Chế độ tối</span>
+      </div>
+
+      <h2>Phân loại thư spam</h2>
+
+      <label for="emailContent">Nhập nội dung email cần kiểm tra:</label>
+      <textarea
+        id="emailContent"
+        placeholder="Nhập nội dung email..."
+      ></textarea>
+
+      <div class="btn-group">
+        <button class="btn-check" onclick="checkSpam()">
+          <i class="fa-solid fa-magnifying-glass"></i> Kiểm tra
+        </button>
+        <button class="clear-btn" onclick="clearInput()">
+          <i class="fa-solid fa-eraser"></i> Xóa
+        </button>
+        <button class="refresh-btn" onclick="refreshPage()">
+          <i class="fa-solid fa-arrows-rotate"></i> Làm mới
+        </button>
+      </div>
+
+      <div id="result" class="result"></div>
+
+      <div class="note">
+        * Nội dung email sẽ được gửi lên server để phân loại bằng mô hình học
+        máy.<br />
+        * Độ chính xác mô hình: <span id="accuracy">Đang tải...</span>
+      </div>
+
+      <div class="history">
+        <div class="history-title">
+          <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử kiểm tra
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-toggle" onclick="toggleGuide()">
+          Cách nhận biết ❓
+        </div>
+        <div class="guide-content" id="guideContent">
+          <div class="guide-title">Cách nhận biết thư SPAM và KHÔNG SPAM</div>
+          <p>
+            <strong>Thư spam:</strong> Email không mong muốn, thường chứa quảng
+            cáo, lừa đảo, hay liên kết nguy hiểm.
+          </p>
+          <ul>
+            <li>
+              Chứa từ khóa như: "trúng thưởng", "miễn phí", "click vào đây",
+              "giảm giá", "viagra"...
+            </li>
+            <li>Yêu cầu cung cấp tài khoản, mật khẩu, thông tin cá nhân.</li>
+            <li>Gửi từ địa chỉ lạ, không rõ nguồn gốc.</li>
+          </ul>
+          <p>
+            <strong>Thư không spam:</strong> Email hợp lệ liên quan công việc,
+            học tập, giao tiếp cá nhân.
+          </p>
+          <ul>
+            <li>Gửi từ địa chỉ quen thuộc, có uy tín.</li>
+            <li>Nội dung rõ ràng, không yêu cầu thông tin nhạy cảm.</li>
+            <li>Không chứa liên kết đáng ngờ hay file lạ.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let history = [];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        fetch("/accuracy")
+          .then((res) => res.json())
+          .then((data) => {
+            document.getElementById("accuracy").textContent = data.accuracy
+              ? `${data.accuracy} (${data.percent}%)`
+              : "Không có dữ liệu";
+          })
+          .catch(() => {
+            document.getElementById("accuracy").textContent =
+              "Không thể lấy dữ liệu";
+          });
+        const isDark = localStorage.getItem("dark-mode") === "true";
+        document.body.classList.toggle("dark-mode", isDark);
+        document.getElementById("darkModeSwitch").checked = isDark;
+      });
+
+      function checkSpam() {
+        const text = document.getElementById("emailContent").value.trim();
+        const resultDiv = document.getElementById("result");
+
+        if (!text) {
+          resultDiv.className = "result loading";
+          resultDiv.textContent = "Vui lòng nhập nội dung email!";
+          resultDiv.style.display = "block";
+          return;
+        }
+
+        resultDiv.className = "result loading";
+        resultDiv.innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra...';
+        resultDiv.style.display = "block";
+
+        fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: text }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.result === "SPAM") {
+              resultDiv.className = "result spam";
+              resultDiv.innerHTML =
+                '<i class="fa-solid fa-triangle-exclamation"></i> SPAM';
+            } else if (data.result === "KHÔNG PHẢI SPAM") {
+              resultDiv.className = "result ham";
+              resultDiv.innerHTML =
+                '<i class="fa-solid fa-envelope-circle-check"></i> KHÔNG PHẢI SPAM';
+            } else {
+              resultDiv.className = "result";
+              resultDiv.textContent = "Có lỗi xảy ra!";
+            }
+            addHistory(text, data.result);
+          })
+          .catch(() => {
+            resultDiv.className = "result";
+            resultDiv.textContent = "Không thể kết nối server!";
+          });
+      }
+
+      function clearInput() {
+        document.getElementById("emailContent").value = "";
+        document.getElementById("result").style.display = "none";
+      }
+
+      function refreshPage() {
+        clearInput();
+        history = [];
+        renderHistory();
+      }
+
+      function addHistory(email, result) {
+        history.unshift({ email, result });
+        if (history.length > 10) history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const list = document.getElementById("historyList");
+        list.innerHTML = history.length
+          ? history
+              .map(
+                (item) => `
+            <li>
+              ${
+                item.result === "SPAM"
+                  ? '<i class="fa-solid fa-triangle-exclamation" style="color:#e53e3e;"></i> <strong style="color:#e53e3e;">SPAM</strong>'
+                  : '<i class="fa-solid fa-envelope-circle-check" style="color:#38a169;"></i> <strong style="color:#38a169;">KHÔNG PHẢI SPAM</strong>'
+              }
+              <span style="margin-left: 8px; flex: 1;">${item.email}</span>
+            </li>
+          `
+              )
+              .join("")
+          : "<li>Chưa có dữ liệu.</li>";
+      }
+
+      function toggleDarkMode() {
+        const enabled = document.getElementById("darkModeSwitch").checked;
+        document.body.classList.toggle("dark-mode", enabled);
+        localStorage.setItem("dark-mode", enabled);
+      }
+
+      function toggleGuide() {
+        const content = document.getElementById("guideContent");
+        content.style.display =
+          content.style.display === "block" ? "none" : "block";
+      }
+    </script>
+  </body>
+</html>
